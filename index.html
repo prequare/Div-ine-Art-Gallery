@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Div-ine Art Gallery</title>
+<style>
+/* ===== Theme ===== */
+:root { --wall:#dfe3e0; --card:#fbfcfb; --ink:#1d2624; --focus:#b3261e; color-scheme:light; }
+:root[data-theme="dark"] { --wall:#17201f; --card:#222d2b; --ink:#e8eeec; --focus:#ffd166; color-scheme:dark; }
+* , *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--wall); color:var(--ink); font:16px/1.5 Georgia, serif; padding:2rem 1rem; }
+header { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; max-width:70rem; margin:0 auto 2rem; }
+button { font:inherit; padding:.4rem 1rem; background:var(--card); color:var(--ink); border:1px solid; cursor:pointer; }
+main { display:grid; gap:1.5rem; grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr)); max-width:70rem; margin:auto; }
+a { color:inherit; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+
+/* ===== Card + container queries ===== */
+.card { container:card / inline-size; background:var(--card); border:1px solid #8886; }
+.inner { display:flex; flex-direction:column; gap:.6rem; padding:.75rem; }
+h2 { font-size:clamp(1rem,7cqi,1.6rem); font-weight:normal; }
+.meta { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+.close { display:none; }
+@container card (max-width:17rem) { .meta { flex-direction:column; } }
+@container card (min-width:30rem) { .inner { padding:1.5rem; } }
+
+/* ===== :target fullscreen view (card itself expands) ===== */
+.card:target { position:fixed; inset:0; z-index:10; overflow:auto; display:grid; place-items:center; background:var(--wall); }
+.card:target .inner { width:min(92vw,75vh); }
+.card:target .open { display:none; }
+.card:target .close { display:inline; }
+html:has(.card:target) { overflow:hidden; }
+
+/* ===== Art canvas: all sizes in cqw, so art scales ===== */
+.art { container-type:inline-size; aspect-ratio:1; width:100%; }
+.scene { position:relative; width:100%; height:100%; overflow:hidden; }
+.scene i, .scene i::before, .scene i::after { position:absolute; display:block; font-style:normal; }
+
+/* 1. Sunset */
+.sunset { background:linear-gradient(#3b2a63,#e0607e 55%,#ffb45c); }
+.sun { left:32cqw; top:35cqw; width:36cqw; height:36cqw; border-radius:50%; background:#ffe08a; transition:box-shadow .6s; }
+.sea { inset:65cqw 0 0; background:repeating-linear-gradient(#27406b 0 3cqw,#1c2f52 3cqw 6cqw); }
+.card:is(:hover,:focus-within) .sun { box-shadow:0 0 12cqw 5cqw #ffd36b; }
+
+/* 2. Coffee */
+.coffee { background:#c9b49a; }
+.cup { left:25cqw; top:45cqw; width:44cqw; height:35cqw; background:#fff; border-radius:0 0 20cqw 20cqw; }
+.cup::before { content:""; right:-12cqw; top:5cqw; width:14cqw; height:16cqw; border:4cqw solid #fff; border-left:0; border-radius:0 50% 50% 0; }
+.cup::after { content:""; inset:-3cqw 2cqw auto; height:6cqw; background:#5a3420; border-radius:50%; }
+.steam { top:22cqw; width:4cqw; height:16cqw; border-radius:4cqw; background:#fffa; filter:blur(1cqw); opacity:.4; }
+.s1 { left:36cqw; } .s2 { left:46cqw; } .s3 { left:56cqw; }
+.card:is(:hover,:focus-within) .steam { animation:rise 1.8s ease-out infinite; }
+.card:is(:hover,:focus-within) .s2 { animation-delay:.6s; }
+.card:is(:hover,:focus-within) .s3 { animation-delay:1.2s; }
+@keyframes rise { from { transform:translateY(5cqw); opacity:.9; } to { transform:translateY(-14cqw); opacity:0; } }
+
+/* 3. Cat */
+.cat { background:#8fb8a8; }
+.head { left:20cqw; top:30cqw; width:60cqw; height:50cqw; border-radius:50%; background:#33302e; }
+.ear { top:20cqw; width:24cqw; height:26cqw; background:#33302e; clip-path:polygon(50% 0,100% 100%,0 100%); }
+.e1 { left:22cqw; transform:rotate(-15deg); } .e2 { right:22cqw; transform:rotate(15deg); }
+.eye { top:48cqw; width:10cqw; height:12cqw; border-radius:50%; background:#f4d35e radial-gradient(#000 0 2cqw,#0000 2.3cqw); }
+.y1 { left:33cqw; } .y2 { right:33cqw; }
+.nose { left:47cqw; top:63cqw; width:6cqw; height:4cqw; border-radius:50%; background:#e88b8b; }
+.card:is(:hover,:focus-within) .eye { animation:blink 2s infinite; }
+@keyframes blink { 45%,55% { transform:scaleY(1); } 50% { transform:scaleY(.08); } }
+
+/* 4. Torii gate */
+.torii { background:linear-gradient(#bfe0f0 70%,#5d8a55 70%); }
+.post { top:30cqw; width:8cqw; height:52cqw; background:#c8372d; }
+.p1 { left:25cqw; } .p2 { right:25cqw; }
+.beam { left:12cqw; top:25cqw; width:76cqw; height:8cqw; background:#c8372d; border-top:3cqw solid #222; border-radius:2cqw; }
+.tie { left:20cqw; top:42cqw; width:60cqw; height:5cqw; background:#c8372d; }
+.petal { left:60cqw; top:-6cqw; width:4cqw; height:4cqw; border-radius:50% 0; background:#f7a8c0; }
+.card:is(:hover,:focus-within) .petal { animation:fall 3s linear infinite; }
+@keyframes fall { to { transform:translate(-35cqw,100cqw) rotate(360deg); } }
+
+/* 5. Starry night */
+.night { background:linear-gradient(#0b1440,#2b4a86); }
+.moon { right:12cqw; top:10cqw; width:20cqw; height:20cqw; border-radius:50%; background:#ffe9a0; box-shadow:0 0 6cqw #ffe9a0; }
+.stars { left:0; top:0; width:1cqw; height:1cqw; border-radius:50%; box-shadow:12cqw 15cqw #fff,30cqw 30cqw 0 .5cqw #fff,45cqw 10cqw #fff,55cqw 40cqw #fff,20cqw 55cqw #fff,80cqw 50cqw 0 .5cqw #fff; }
+.hill { left:-20cqw; bottom:-45cqw; width:120cqw; height:75cqw; border-radius:50%; background:#0d2430; }
+.card:is(:hover,:focus-within) .stars { animation:twinkle 1s infinite alternate; }
+@keyframes twinkle { to { opacity:.25; } }
+
+/* 6. Cyberpunk */
+.cyber { background:linear-gradient(#14062b,#5b1668); }
+.city { inset:35cqw 0 20cqw; background:#0a0a1a; clip-path:polygon(0 40%,15% 40%,15% 0,30% 0,30% 55%,48% 55%,48% 20%,65% 20%,65% 65%,80% 65%,80% 10%,100% 10%,100% 100%,0 100%); }
+.grid { inset:80cqw 0 0; background:repeating-linear-gradient(90deg,#0ff 0 .5cqw,#0000 .5cqw 10cqw),#12001f; }
+.ring { left:35cqw; top:8cqw; width:30cqw; height:30cqw; border-radius:50%; border:1.5cqw solid #ff2bd6; }
+.card:is(:hover,:focus-within) .grid { animation:slide .8s linear infinite; }
+@keyframes slide { to { background-position:10cqw 0; } }
+
+/* 7. Neon sign */
+.neon { display:grid; place-items:center; background:#241a1c; }
+.neon span { font:bold 18cqw/1 system-ui, sans-serif; color:#fff; padding:6cqw; border:1.5cqw solid #4de8ff; border-radius:8cqw; text-shadow:0 0 2cqw #ff3d8b,0 0 6cqw #ff3d8b; box-shadow:0 0 4cqw #4de8ff; }
+.card:is(:hover,:focus-within) .neon span { animation:flicker 1.6s infinite; }
+@keyframes flicker { 40% { opacity:.6; } 45% { opacity:1; } }
+
+/* 8. 3D cube */
+.stage { display:grid; place-items:center; perspective:200cqw; background:#e9c46a; }
+.cube { position:relative; width:40cqw; height:40cqw; transform-style:preserve-3d; transform:rotateX(-25deg) rotateY(35deg); }
+.cube i { inset:0; border:1cqw solid #264653; background:#2a9d8fcc; transform:rotateY(var(--y,0deg)) rotateX(var(--x,0deg)) translateZ(20cqw); }
+.card:is(:hover,:focus-within) .cube { animation:spin 4s linear infinite; }
+@keyframes spin { to { transform:rotateX(-25deg) rotateY(395deg); } }
+
+
+/* Kulhad: clay cup */
+.cup { border-radius:0 0 10cqw 10cqw; background:linear-gradient(90deg,#8f4526,#c46a3d,#8f4526); clip-path:polygon(0 0,100% 0,82% 100%,18% 100%); }
+.cup::before { display:none; }
+.cup::after { inset:0 1cqw auto; background:#b98255; }
+
+/* Diya */
+.diya { background:radial-gradient(circle at 50% 45%,#6b3a1e,#140c22 65%); }
+.bowl { left:22cqw; top:58cqw; width:56cqw; height:24cqw; border-radius:0 0 50% 50%/0 0 100% 100%; background:#b4552d; border-top:3cqw solid #e8a15c; }
+.flame { left:42cqw; top:34cqw; width:16cqw; height:24cqw; border-radius:50% 50% 50% 50%/70% 70% 30% 30%; background:radial-gradient(at 50% 75%,#fff 10%,#ffd23f 40%,#f3722c); box-shadow:0 0 9cqw #ff9f1c; transform-origin:bottom; }
+.card:is(:hover,:focus-within) .flame { animation:sway .5s infinite alternate; }
+@keyframes sway { from { transform:rotate(-5deg) scaleY(.94); } to { transform:rotate(5deg) scaleY(1.08); } }
+
+/* Auto rickshaw */
+.auto { background:linear-gradient(#a9dcef 72%,#4a4e55 72%); }
+.road { left:0; top:86cqw; width:100%; height:2cqw; background:repeating-linear-gradient(90deg,#fff 0 10cqw,#0000 10cqw 20cqw); }
+.roof { left:18cqw; top:24cqw; width:60cqw; height:28cqw; border-radius:28cqw 14cqw 0 0; background:#f4b81f; }
+.body { left:14cqw; top:52cqw; width:70cqw; height:22cqw; border-radius:4cqw 10cqw 4cqw 4cqw; background:#1f7a4d; }
+.window { left:30cqw; top:32cqw; width:36cqw; height:20cqw; border-radius:8cqw 4cqw 0 0; background:#26333b; }
+.wheel { top:66cqw; width:18cqw; height:18cqw; border-radius:50%; background:#aaa; border:5cqw solid #1a1a1a; }
+.w1 { left:20cqw; } .w2 { left:62cqw; }
+.card:is(:hover,:focus-within) .road { animation:drive .5s linear infinite; }
+.card:is(:hover,:focus-within) :is(.body,.roof,.window) { animation:bump .25s infinite alternate; }
+@keyframes drive { to { background-position:-20cqw 0; } }
+@keyframes bump { to { transform:translateY(.8cqw); } }
+
+/* ===== Gallery look: frames and placards ===== */
+body { background-image:radial-gradient(ellipse at top,#fff5,#0000 60%); }
+header { border-bottom:1px solid #8888; padding-bottom:1rem; }
+h1 { font-size:clamp(2rem,6vw,3.5rem); font-weight:normal; line-height:1.1; }
+.art { border:.7rem solid #7a5a2f; outline-offset:6px; box-shadow:inset 0 0 0 3px #e3c57e, 0 14px 20px -10px #0009; }
+.scene { border:3px solid #e3c57e; }
+footer { max-width:70rem; margin:2rem auto 0; }
+
+/* ===== Reduced motion: keep the art, stop the movement ===== */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Div-ine Art Gallery</h1>
+    <p>Eight artworks built with HTML and CSS. No images, no SVG.</p></div>
+  <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+</header>
+<main>
+  <!-- Sunset -->
+  <article class="card" id="sunset" aria-labelledby="sunset-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="Sun setting over a striped sea" tabindex="0">
+        <div class="scene sunset"><i class="sun"></i><i class="sea"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="sunset-t">Sunset</h2>
+        <a class="open" href="#sunset" aria-label="View Sunset fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Sunset">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Kulhad Chai -->
+  <article class="card" id="chai" aria-labelledby="chai-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A clay cup of hot chai with rising steam" tabindex="0">
+        <div class="scene coffee"><i class="cup"></i><i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="chai-t">Kulhad Chai</h2>
+        <a class="open" href="#chai" aria-label="View Kulhad Chai fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Kulhad Chai">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Cat -->
+  <article class="card" id="cat" aria-labelledby="cat-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A black cat face with yellow eyes" tabindex="0">
+        <div class="scene cat"><i class="ear e1"></i><i class="ear e2"></i><i class="head"></i><i class="eye y1"></i><i class="eye y2"></i><i class="nose"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="cat-t">Cat</h2>
+        <a class="open" href="#cat" aria-label="View Cat fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Cat">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Diwali Diya -->
+  <article class="card" id="diya" aria-labelledby="diya-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A lit clay lamp glowing at night" tabindex="0">
+        <div class="scene diya"><i class="flame"></i><i class="bowl"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="diya-t">Diwali Diya</h2>
+        <a class="open" href="#diya" aria-label="View Diwali Diya fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Diwali Diya">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Starry Night -->
+  <article class="card" id="night" aria-labelledby="night-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="Moon and stars above a dark hill" tabindex="0">
+        <div class="scene night"><i class="stars"></i><i class="moon"></i><i class="hill"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="night-t">Starry Night</h2>
+        <a class="open" href="#night" aria-label="View Starry Night fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Starry Night">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Auto Rickshaw -->
+  <article class="card" id="auto" aria-labelledby="auto-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A yellow and green auto rickshaw on a road" tabindex="0">
+        <div class="scene auto"><i class="road"></i><i class="roof"></i><i class="body"></i><i class="window"></i><i class="wheel w1"></i><i class="wheel w2"></i></div>
+      </div>
+      <div class="meta">
+        <h2 id="auto-t">Auto Rickshaw</h2>
+        <a class="open" href="#auto" aria-label="View Auto Rickshaw fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Auto Rickshaw">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- Neon Sign -->
+  <article class="card" id="neon" aria-labelledby="neon-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A glowing sign that says CHAI" tabindex="0">
+        <div class="scene neon"><span>CHAI</span></div>
+      </div>
+      <div class="meta">
+        <h2 id="neon-t">Neon Sign</h2>
+        <a class="open" href="#neon" aria-label="View Neon Sign fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close Neon Sign">Close</a>
+      </div>
+    </div>
+  </article>
+  <!-- 3D Cube -->
+  <article class="card" id="cube" aria-labelledby="cube-t">
+    <div class="inner">
+      <div class="art" role="img" aria-label="A teal cube seen at an angle" tabindex="0">
+        <div class="scene stage"><div class="cube"><i></i><i style="--y:90deg"></i><i style="--y:180deg"></i><i style="--y:-90deg"></i><i style="--x:90deg"></i><i style="--x:-90deg"></i></div></div>
+      </div>
+      <div class="meta">
+        <h2 id="cube-t">3D Cube</h2>
+        <a class="open" href="#cube" aria-label="View 3D Cube fullscreen">View fullscreen</a>
+        <a class="close" href="#_" aria-label="Close 3D Cube">Close</a>
+      </div>
+    </div>
+  </article>
+</main>
+<footer>Curated by Shourya Gupta</footer>
+
+<script>
+// Dark mode toggle
+const btn = document.getElementById('theme');
+btn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : '';
+  btn.setAttribute('aria-pressed', dark);
+});
+</script>
+</body>
+</html>
