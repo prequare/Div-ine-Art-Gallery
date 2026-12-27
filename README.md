@@ -16,4 +16,4 @@ Open `index.html` in a modern browser.
 The CSS-only fullscreen view has no Esc key or focus trap.
 
 ## Credits
-Shourya Gupta. Built with help from Claude (AI).
+Shourya Gupta. 
